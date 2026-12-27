@@ -29,7 +29,7 @@
               <%= icon('far', 'image', style: 'font-size: 50px') %>
             <% end %>      
           </div>
-          <p class="mt4"> <%= @post.description.html_safe %> </p>
+          <p class="mt4"> <%= sanitize(@post.description) %> </p>
         </div>      
         <section class="section comments">
           <div class="container">
