@@ -149,7 +149,7 @@ module Companies
       if job.paid_at.present? && params[:session_id] == job.stripe_checkout_session_id
         redirect_to companies_job_thanks_path(job)
       else
-        flash[:alert] = t("payment_not_confirmed")
+        flash[:alert] = t("jobs.messages.job_not_created")
         redirect_to companies_jobs_path
       end
     end
