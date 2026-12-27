@@ -57,7 +57,12 @@ Create a .env file in the root directory and add your configuration details:
   SENDGRID_API_KEY=your_sendgrid_api_key
   TWITTER_API_KEY=your_twitter_api_key
   TWITTER_API_SECRET=your_twitter_api_secret
+  STRIPE_WEBHOOK_SECRET=your_stripe_webhook_signing_secret
 ```
+
+## Stripe Checkout webhooks
+
+Configure the Stripe webhook endpoint at `/stripe/webhook` to deliver `checkout.session.completed` and `checkout.session.async_payment_succeeded` events. Set `STRIPE_WEBHOOK_SECRET` to the signing secret for that endpoint. The application only publishes a paid job after validating the webhook signature and matching the Checkout Session to the session ID stored for that job.
 
 ## Redis TLS configuration
 
