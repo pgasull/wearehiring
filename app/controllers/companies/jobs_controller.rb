@@ -103,23 +103,26 @@ module Companies
 
     def stripe_checkout
       @job = current_user.jobs.find(params[:id])
-    
+
       session = Stripe::Checkout::Session.create(
-        payment_method_types: ['card'],
+        payment_method_types: ["card"],
         line_items: [{
-          price: ENV['STRIPE_PRICE_ID'],
+          price: ENV.fetch("STRIPE_PRICE_ID"),
           quantity: 1,
-          tax_rates: [ENV['STRIPE_TAX_ID']],
+          tax_rates: [ENV.fetch("STRIPE_TAX_ID")]
         }],
-        mode: 'payment',
-        success_url: success_companies_jobs_url(@job),
-        cancel_url: cancel_companies_jobs_url,
+        mode: "payment",
+        metadata: { job_id: @job.id, user_id: current_user.id },
+        client_reference_id: @job.id.to_s,
+        success_url: success_companies_job_url(@job, session_id: "{CHECKOUT_SESSION_ID}"),
+        cancel_url: cancel_companies_job_url(@job),
         locale: I18n.locale.to_s,
         allow_promotion_codes: true,
-        billing_address_collection: :required
+        billing_address_collection: "required"
       )
-    
-      redirect_to session.url
+
+      @job.update!(stripe_checkout_session_id: session.id)
+      redirect_to session.url, allow_other_host: true
     end
 
     def update_price
@@ -140,18 +143,21 @@ module Companies
         render action: :edit_price
     end
 
-    def success(job)
-      job.update!(open: true)
-      # Retrieve and update the job based on the Stripe session or payment intent
-      # Handle any post-payment success logic here
-      # send_notifications(current_user, job)
-      redirect_to companies_job_thanks_path(job)
+    def success
+      job = current_user.jobs.find(params[:id])
+
+      if job.paid_at.present? && params[:session_id] == job.stripe_checkout_session_id
+        redirect_to companies_job_thanks_path(job)
+      else
+        flash[:alert] = t("payment_not_confirmed")
+        redirect_to companies_jobs_path
+      end
     end
-    
+
     def cancel
-      # Handle any post-payment cancellation logic here
-      flash[:alert] = t('payment_canceled')
-      redirect_to new_companies_job_path
+      job = current_user.jobs.find(params[:id])
+      flash[:alert] = t("payment_canceled")
+      redirect_to edit_companies_job_path(job)
     end
 
     def thanks
