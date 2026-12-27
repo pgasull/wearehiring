@@ -59,6 +59,14 @@ Create a .env file in the root directory and add your configuration details:
   TWITTER_API_SECRET=your_twitter_api_secret
 ```
 
+## Redis TLS configuration
+
+The application Redis client (`REDIS_TLS_URL`) and Sidekiq (`REDIS_URL`) verify TLS peer certificates. Use a `rediss://` URL when connecting to Redis over TLS. Certificate-chain verification uses the host operating system's trusted CA certificates by default, and hostname verification is enabled.
+
+If your Redis provider uses a private CA, set `REDIS_CA_FILE` to the path of its PEM-encoded CA certificate on every web and worker instance. The same CA setting is used by both Redis clients. Do not disable certificate verification or use `VERIFY_NONE` to work around certificate errors; configure the provider's CA certificate instead.
+
+For local development without TLS, the default application URL is `redis://localhost:6379/`. Configure `REDIS_URL` for Sidekiq as appropriate for your local Redis instance.
+
 ## Run the Server
 
 6. **Start the Rails server:**
