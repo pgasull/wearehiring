@@ -1,6 +1,7 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
+  post "/stripe/webhook", to: "stripe_webhooks#create"
 
   namespace :api do
     namespace :v1 do
@@ -37,8 +38,8 @@ Rails.application.routes.draw do
       get :free, on: :new
       get :edit_price, on: :member
       patch :update_price, on: :member
-      get :success, on: :collection
-      get :cancel, on: :collection
+      get :success, on: :member
+      get :cancel, on: :member
       get :stripe_checkout, on: :member
       resources :inscriptions, only: [:index, :create, :update, :show]
     end
