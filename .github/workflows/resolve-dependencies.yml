@@ -69,5 +69,8 @@ jobs:
             git push origin "HEAD:${{ github.event.pull_request.head.ref }}"
           fi
 
+      - name: Run database migrations
+        run: bin/rails db:migrate
+
       - name: Run RSpec
         run: bundle _2.7.2_ exec rspec
