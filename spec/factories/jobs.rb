@@ -16,6 +16,10 @@ FactoryBot.define do
     reference { "wah#{DateTime.now.year}#{SecureRandom.hex(3)}" }
     external_mail { Faker::Internet.email }
 
+    trait :external_mail do
+      external_mail { Faker::Internet.email }
+    end
+
     trait :full_time do
       association :job_type, :full_time_type
     end
