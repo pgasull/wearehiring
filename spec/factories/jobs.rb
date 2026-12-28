@@ -1,5 +1,10 @@
 FactoryBot.define do
   factory :job do
+    association :user, :company
+    association :category, :product_category
+    association :job_type, :full_time_type
+    association :level, :junior_level
+    association :job_price
     title { Faker::Job.title }
     description { Faker::Lorem.paragraph }
     url { 'https://www.google.com' }
