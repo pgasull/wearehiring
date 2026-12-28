@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - master
+      - performance/job-listing-search-n-plus-one
   push:
     branches:
       - master
@@ -13,7 +14,7 @@ permissions:
 
 jobs:
   test:
-    name: RSpec (Ruby 3.1 / PostgreSQL 14)
+    name: RSpec (Ruby 3.4.13 / PostgreSQL 14)
     runs-on: ubuntu-latest
 
     services:
@@ -53,7 +54,19 @@ jobs:
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: .ruby-version
-          bundler-cache: true
+          bundler-cache: false
+
+      - name: Install locked Bundler version
+        run: |
+          BUNDLER_VERSION="$(awk '/^BUNDLED WITH$/ { getline; gsub(/^[[:space:]]+/, ""); print; exit }' Gemfile.lock)"
+          test -n "$BUNDLER_VERSION"
+          gem install bundler -v "$BUNDLER_VERSION" --no-document
+
+      - name: Install dependencies
+        run: |
+          bundle config set --local deployment true
+          bundle install --jobs 4 --retry 3
+          bundle check
 
       - name: Run RSpec
         run: bundle exec rspec
