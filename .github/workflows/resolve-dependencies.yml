@@ -21,14 +21,17 @@ jobs:
           ruby-version: 3.4.13
           bundler-cache: false
 
-      - name: Install Bundler 2.7
-        run: gem install bundler -v '~> 2.7' --no-document
+      - name: Install Bundler 2.7.2
+        run: gem install bundler -v 2.7.2 --no-document
 
-      - name: Update the Ruby requirement and resolve dependencies
+      - name: Update Ruby requirement and incompatible native dependency
         run: |
           sed -i "s/ruby '3.1.0'/ruby '3.4.13'/" Gemfile
-          bundle update --bundler
-          bundle install
+          bundle _2.7.2_ update --bundler
+          bundle _2.7.2_ update nio4r
+
+      - name: Install all locked dependencies
+        run: bundle _2.7.2_ install
 
       - name: Upload resolved lockfile
         uses: actions/upload-artifact@v4
