@@ -53,12 +53,9 @@ jobs:
       - name: Install Bundler 2.7.2
         run: gem install bundler -v 2.7.2 --no-document
 
-      - name: Install Ruby standard library gems
-        run: gem install base64 logger --no-document
-
       - name: Resolve and install dependencies
         run: |
-          bundle _2.7.2_ update nokogiri base64 logger
+          bundle _2.7.2_ lock
           bundle _2.7.2_ install --jobs 4 --retry 3
           bundle _2.7.2_ check
 
