@@ -12,12 +12,39 @@ RSpec.describe JobsController, type: :controller do
       get :index
       expect(response).to have_http_status(:success)
     end
+
+    context 'when the current user is a candidate' do
+      let(:candidate_type) { FactoryBot.create(:user_type, :candidate_type) }
+      let(:current_user) { FactoryBot.create(:user, user_type: candidate_type) }
+
+      before do
+        3.times do
+          FactoryBot.create(:job, :full_time, :junior, :product, open: true)
+        end
+      end
+
+      it 'loads inscription IDs with one query for the whole page' do
+        inscription_queries = []
+
+        subscriber = ActiveSupport::Notifications.subscribe('sql.active_record') do |_name, _start, _finish, _id, payload|
+          sql = payload[:sql]
+          inscription_queries << sql if sql.match?(/FROM ["']?inscriptions["']?/i) && !payload[:name]&.match?(/SCHEMA|TRANSACTION/)
+        end
+
+        get :index
+
+        expect(response).to have_http_status(:success)
+        expect(inscription_queries.size).to eq(1)
+      ensure
+        ActiveSupport::Notifications.unsubscribe(subscriber) if subscriber
+      end
+    end
   end
 
   describe 'GET #show' do
     let(:company_type) { FactoryBot.create(:user_type, :company_type) }
     let(:current_user) { FactoryBot.create(:user, user_type: company_type) }
-    let(:job) { FactoryBot.create(:job, :full_time, :junior, :product, user_id: current_user.id, expiry_date: DateTime.now() + 60.days )}
+    let(:job) { FactoryBot.create(:job, :full_time, :junior, :product, user_id: current_user.id, expiry_date: DateTime.now() + 60.days ) }
 
     before do
       sign_in current_user
@@ -32,9 +59,9 @@ RSpec.describe JobsController, type: :controller do
   describe 'GET #edit' do
     let(:company_type) { FactoryBot.create(:user_type, :company_type) }
     let(:current_user) { FactoryBot.create(:user, user_type: company_type) }
-    let(:job) { FactoryBot.create(:job, :full_time, :junior, :product, user_id: current_user.id )}
+    let(:job) { FactoryBot.create(:job, :full_time, :junior, :product, user_id: current_user.id ) }
     let(:another_user) { FactoryBot.create(:user, user_type: company_type) }
-    let(:another_job) { FactoryBot.create(:job, :full_time, :junior, :product, user_id: another_user.id )}
+    let(:another_job) { FactoryBot.create(:job, :full_time, :junior, :product, user_id: another_user.id ) }
 
     before do
       sign_in current_user
@@ -59,7 +86,7 @@ RSpec.describe JobsController, type: :controller do
     context "user is candidate" do
       let(:candidate_type) { FactoryBot.create(:user_type, :candidate_type) }
       let(:candidate_user) { FactoryBot.create(:user, user_type: candidate_type) }
-      let!(:candidate_job) { FactoryBot.create(:job, :full_time, :junior, :product, user_id: candidate_user.id )}
+      let!(:candidate_job) { FactoryBot.create(:job, :full_time, :junior, :product, user_id: candidate_user.id ) }
 
       it 'redirects to root_path when user is not company' do
         get :edit, params: { id: candidate_job.id }
@@ -73,7 +100,7 @@ RSpec.describe JobsController, type: :controller do
     let(:current_user) { FactoryBot.create(:user, user_type: company_type) }
     let(:another_user) { FactoryBot.create(:user, user_type: company_type) }
     let(:job) { FactoryBot.create(:job, :full_time, :junior, :product, user_id: current_user.id, title: 'specific job' ) }
-    let(:another_job) { FactoryBot.create(:job, :full_time, :junior, :product, user_id: another_user.id, title: 'specific job' )}
+    let(:another_job) { FactoryBot.create(:job, :full_time, :junior, :product, user_id: another_user.id, title: 'specific job' ) }
     let(:valid_params) { { title: 'general job' } }
 
     before do
@@ -100,7 +127,7 @@ RSpec.describe JobsController, type: :controller do
     context "user is candidate" do
       let(:candidate_type) { FactoryBot.create(:user_type, :candidate_type) }
       let(:candidate_user) { FactoryBot.create(:user, user_type: candidate_type) }
-      let(:candidate_job) { FactoryBot.create(:job, :full_time, :junior, :product, user_id: candidate_user.id )}
+      let(:candidate_job) { FactoryBot.create(:job, :full_time, :junior, :product, user_id: candidate_user.id ) }
 
       it 'redirects to root_path when user is not company' do
         patch :update, params: { id: candidate_job.id }

@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
 module UsersHelper
+  def user_inscribed_to(job)
+    return @inscribed_job_ids.include?(job.id) if defined?(@inscribed_job_ids) && @inscribed_job_ids
 
-  def user_inscribed_to(job)  
-    current_user.inscriptions.any? {|u| u[:job_id] == job.id}
+    current_user.inscriptions.any? { |inscription| inscription.job_id == job.id }
   end
 
   def profile_is_completed(current_user)
