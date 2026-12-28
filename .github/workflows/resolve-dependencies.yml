@@ -24,9 +24,9 @@ jobs:
       - name: Install Bundler 2.7
         run: gem install bundler -v '~> 2.7' --no-document
 
-      - name: Resolve and install dependencies
+      - name: Update the Ruby requirement and resolve dependencies
         run: |
-          bundle lock --ruby=3.4.13
+          sed -i "s/ruby '3.1.0'/ruby '3.4.13'/" Gemfile
           bundle update --bundler
           bundle install
 
