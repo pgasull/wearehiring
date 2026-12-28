@@ -1,0 +1,39 @@
+name: Resolve Ruby dependencies
+
+on:
+  push:
+    branches:
+      - maintenance/ruby-bundler-upgrade
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby 3.4.13
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: 3.4.13
+          bundler-cache: false
+
+      - name: Install Bundler 2.7
+        run: gem install bundler -v '~> 2.7' --no-document
+
+      - name: Resolve and install dependencies
+        run: |
+          bundle lock --ruby=3.4.13
+          bundle update --bundler
+          bundle install
+
+      - name: Upload resolved lockfile
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resolved-gemfile-lock
+          path: Gemfile.lock
+          if-no-files-found: warn
