@@ -38,6 +38,7 @@ gem 'jquery-rails', '~> 4.4'
 gem 'jquery-ui-rails', '~> 6.0', '>= 6.0.1'
 gem 'kaminari'
 gem 'mini_magick', '~> 4.9', '>= 4.9.4'
+gem 'nokogiri', '~> 1.19'
 gem 'oauth'
 gem 'omniauth-linkedin-oauth2', '~> 1.0'
 gem "omniauth-rails_csrf_protection"
