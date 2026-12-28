@@ -1,9 +1,9 @@
 name: Resolve Ruby dependencies
 
 on:
-  push:
+  pull_request:
     branches:
-      - maintenance/ruby-bundler-upgrade
+      - performance/job-listing-search-n-plus-one
 
 permissions:
   contents: read
