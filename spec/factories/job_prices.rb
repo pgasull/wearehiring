@@ -1,7 +1,7 @@
 FactoryBot.define do
   factory :job_price do
-    name { 'Basic' }
-    internal_name { 'basic' }
+    name { 'Free' }
+    internal_name { 'free' }
     value { 0 }
     value_with_taxes { 0 }
   end

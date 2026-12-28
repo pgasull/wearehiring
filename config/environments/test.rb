@@ -38,9 +38,6 @@ Rails.application.configure do
 
   config.action_mailer.perform_caching = false
 
-  # Use a deterministic host when tests generate absolute URLs.
-  config.action_mailer.default_url_options = { host: "www.example.com" }
-
   # Tell Action Mailer not to deliver emails to the real world.
   # The :test delivery method accumulates sent emails in the
   # ActionMailer::Base.deliveries array.
@@ -61,6 +58,3 @@ Rails.application.configure do
   # Annotate rendered view with file names.
   # config.action_view.annotate_rendered_view_with_filenames = true
 end
-
-# Provide a host for absolute route URLs generated during tests.
-Rails.application.routes.default_url_options[:host] = "www.example.com"
