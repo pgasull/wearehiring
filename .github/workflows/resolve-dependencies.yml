@@ -27,7 +27,6 @@ jobs:
       - name: Update Ruby requirement and incompatible native dependency
         run: |
           sed -i "s/ruby '3.1.0'/ruby '3.4.13'/" Gemfile
-          bundle _2.7.2_ update --bundler
           bundle _2.7.2_ update nio4r
 
       - name: Install all locked dependencies
