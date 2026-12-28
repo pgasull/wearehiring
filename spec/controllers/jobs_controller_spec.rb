@@ -13,6 +13,29 @@ RSpec.describe JobsController, type: :controller do
       expect(response).to have_http_status(:success)
     end
 
+    it 'applies category filters in the database' do
+      matching_category = FactoryBot.create(:category, :product_category)
+      other_category = FactoryBot.create(:category, :design_category)
+      matching_job = FactoryBot.create(:job, :full_time, :junior, category: matching_category, open: true)
+      FactoryBot.create(:job, :full_time, :junior, category: other_category, open: true)
+
+      get :index, params: { by_category: matching_category.id }
+
+      expect(assigns(:jobs).map(&:id)).to eq([matching_job.id])
+      expect(assigns(:jobs_count)).to eq(1)
+    end
+
+    it 'paginates the filtered listing in the database' do
+      16.times do
+        FactoryBot.create(:job, :full_time, :junior, :product, open: true)
+      end
+
+      get :index, params: { page: 2 }
+
+      expect(assigns(:jobs).size).to eq(1)
+      expect(assigns(:jobs_count)).to eq(16)
+    end
+
     context 'when the current user is a candidate' do
       let(:candidate_type) { FactoryBot.create(:user_type, :candidate_type) }
       let(:current_user) { FactoryBot.create(:user, user_type: candidate_type) }
