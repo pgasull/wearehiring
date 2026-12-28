@@ -61,3 +61,6 @@ Rails.application.configure do
   # Annotate rendered view with file names.
   # config.action_view.annotate_rendered_view_with_filenames = true
 end
+
+# Provide a host for absolute route URLs generated during tests.
+Rails.application.routes.default_url_options[:host] = "www.example.com"
