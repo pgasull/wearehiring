@@ -16,6 +16,7 @@ gem "best_in_place", git: "https://github.com/mmotherwell/best_in_place"
 gem 'binding_of_caller'
 gem 'browser', '~> 4.0'
 gem 'base64'
+gem 'bigdecimal'
 gem 'logger'
 gem 'bulma-rails'
 gem 'bulma-extensions-rails'
