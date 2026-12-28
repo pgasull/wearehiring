@@ -49,7 +49,7 @@ gem 'omniauth-linkedin-oauth2', '~> 1.0'
 gem "omniauth-rails_csrf_protection"
 gem 'pg', '>= 0.18', '< 2.0'
 gem 'puma', '~> 5.6'
-gem 'pry', '~> 0.12.2'
+gem 'pry', '~> 0.16.1'
 gem 'rails', '~> 7.0', '>= 7.0.2'
 gem 'rubyzip', '~> 2.3', '>= 2.3.2'
 gem 'sass-rails', '~> 6.0'
@@ -83,7 +83,7 @@ group :development do
   # Access an IRB console on exception pages or by using <%= console %> anywhere in the code.
   gem 'web-console', '>= 3.3.0'
   gem 'listen', '>= 3.0.5', '< 3.2'
-  # Spring speeds up development by keeping your application running in the background. Read more: https://github.com/rails/spring
+  # Spring speeds up development by keeping the application running in the background. Read more: https://github.com/rails/spring
   gem 'spring'
   gem 'spring-watcher-listen', '~> 2.0.0'
 end
