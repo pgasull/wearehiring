@@ -55,7 +55,7 @@ jobs:
 
       - name: Resolve and install dependencies
         run: |
-          bundle _2.7.2_ update nokogiri
+          bundle _2.7.2_ update nokogiri base64 logger
           bundle _2.7.2_ install --jobs 4 --retry 3
           bundle _2.7.2_ check
 
