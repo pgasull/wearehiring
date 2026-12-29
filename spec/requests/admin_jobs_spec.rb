@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Admin job management", type: :request do
-  before { sign_in create(:user, :admin) }
+  before { sign_in create(:user, user_type: UserType.find_or_create_by!(internal_name: "admin") { |type| type.name = "Admin" }) }
 
   it "renders the admin jobs listing" do
     get "/admins/jobs"
