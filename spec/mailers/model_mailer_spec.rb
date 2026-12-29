@@ -60,7 +60,7 @@ RSpec.describe ModelMailer, type: :mailer do
       expect(mail.to).to eq([job.external_mail])
     end
 
-    it "includes the job title in the subject" do
+    it "sets a subject" do
       expect(mail.subject).to be_present
     end
   end
@@ -95,7 +95,7 @@ RSpec.describe ModelMailer, type: :mailer do
       mail = described_class.update_inscription_status(inscription, job)
 
       expect(mail.to).to eq([candidate.email])
-      expect(mail.subject).to include(job.title)
+      expect(mail.subject).to eq(I18n.t("notifiers.status_update_title", job_title: job.title, inscription_status: I18n.t("inscriptions.finalist")) )
     end
   end
 end
