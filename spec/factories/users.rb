@@ -5,6 +5,7 @@ FactoryBot.define do
     picture_url { Faker::Internet.url }
     profile_url { Faker::Internet.url }
     password { "password123" }
+    confirmed_at { Time.current }
     stripe_id { "ch_1GNHkYAHewiMFJ6ipCLLEPTu" }
     card_brand { "Visa" }
     card_last4 { "4242" }
