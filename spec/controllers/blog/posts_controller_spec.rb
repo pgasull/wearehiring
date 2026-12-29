@@ -1,72 +1,55 @@
-# frozen_string_literal: true
+require "rails_helper"
 
-require 'rails_helper'
+RSpec.describe "Blog posts", type: :request do
+  describe "public pages" do
+    it "renders the blog index" do
+      get "/blog"
 
-RSpec.describe Blog::PostsController, type: :controller do
-  describe 'GET #index' do
-    it 'returns http success' do
-      get :index
-      expect(response).to have_http_status(:success)
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "renders a post using its friendly URL" do
+      post = create(:post)
+
+      get "/blog/#{post.friendly_id}"
+
+      expect(response).to have_http_status(:ok)
     end
   end
 
-  describe 'GET #show' do
-    let(:post) { FactoryBot.create(:post) }
+  describe "administration" do
+    let(:post_record) { create(:post) }
 
-    it 'returns http success' do
-      get :show, params: { id: post.friendly_id }
-      expect(response).to have_http_status(:success)
-    end
-  end
+    it "allows an administrator to edit a post" do
+      sign_in create(:user, :admin)
 
-  describe 'GET #edit' do
-    let(:current_user) { FactoryBot.create(:user, :admin) }
-    let(:post) { FactoryBot.create(:post) }
+      get "/blog/#{post_record.friendly_id}/edit"
 
-    before do
-      sign_in current_user
+      expect(response).to have_http_status(:ok)
     end
 
-    it 'returns http success' do
-      get :edit, params: { id: post.friendly_id }
-      expect(response).to have_http_status(:success)
+    it "updates a post for an administrator" do
+      sign_in create(:user, :admin)
+
+      patch "/blog/#{post_record.friendly_id}", params: { post: { title: "Updated article" } }
+
+      expect(post_record.reload.title).to eq("Updated article")
+      expect(response).to be_redirect
     end
 
-    it 'redirects to root_path when no admin' do
-      sign_out current_user
-      get :edit, params: { id: post.friendly_id }
-      expect(response).to redirect_to root_path
-    end
-  end
+    it "rejects an unauthenticated edit request" do
+      get "/blog/#{post_record.friendly_id}/edit"
 
-  describe 'PATCH #update' do
-    let(:current_user) { FactoryBot.create(:user, :admin) }
-    let(:another_user) { FactoryBot.create(:user, :candidate) }
-    let(:post) { FactoryBot.create(:post) }
-    let(:valid_params) { { title: 'general post' } }
-
-    before do
-      sign_in current_user
+      expect(response).to redirect_to(root_path)
     end
 
-    it 'updates Post' do
-      patch :update, params: { id: post.friendly_id, post: valid_params }
-      post.reload
-      expect(post.title).to eq 'general post'
-    end
+    it "rejects an authenticated non-admin update" do
+      sign_in create(:user, :candidate)
 
-    it 'redirects to root_path when no current user' do
-      sign_out current_user
-      patch :update, params: { id: post.friendly_id }
-      expect(response).to redirect_to root_path
-    end
+      patch "/blog/#{post_record.friendly_id}", params: { post: { title: "Not allowed" } }
 
-    it 'redirects to root_path when user is not admin' do
-      sign_out current_user
-      sign_in another_user
-
-      patch :update, params: { id: post.friendly_id }
-      expect(response).to redirect_to root_path
+      expect(post_record.reload.title).not_to eq("Not allowed")
+      expect(response).to redirect_to(root_path)
     end
   end
 end
