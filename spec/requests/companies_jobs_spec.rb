@@ -3,7 +3,12 @@ require "rails_helper"
 RSpec.describe "Company job management", type: :request do
   let(:company) { create(:user, user_type: UserType.find_or_create_by!(internal_name: "company") { |type| type.name = "Company" }) }
 
-  before { sign_in company }
+  before do
+    sign_in company
+    create(:category, :product_category)
+    create(:job_type, :full_time_type)
+    create(:level, :junior_level)
+  end
 
   describe "GET /companies/jobs" do
     it "lists the signed-in company's jobs" do
