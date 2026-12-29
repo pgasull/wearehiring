@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Company job management", type: :request do
-  let(:company) { create(:user, :company) }
+  let(:company) { create(:user, user_type: UserType.find_or_create_by!(internal_name: "company") { |type| type.name = "Company" }) }
 
   before { sign_in company }
 
