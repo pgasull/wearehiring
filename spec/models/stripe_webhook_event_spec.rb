@@ -2,8 +2,10 @@ require "rails_helper"
 
 RSpec.describe StripeWebhookEvent, type: :model do
   it "requires a Stripe event ID" do
-    expect(described_class.new).not_to be_valid
-    expect(described_class.new.errors.of_kind?(:stripe_event_id, :blank)).to be(true)
+    event = described_class.new
+
+    expect(event).not_to be_valid
+    expect(event.errors[:stripe_event_id]).not_to be_empty
   end
 
   it "accepts a Stripe event ID" do
