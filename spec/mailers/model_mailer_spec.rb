@@ -17,7 +17,7 @@ RSpec.describe ModelMailer, type: :mailer do
     end
 
     it "includes the job title in the subject" do
-      expect(mail.subject).to include(job.title)
+      expect(mail.subject).to eq(I18n.t("notifiers.status_update_title", job_title: job.title, inscription_status: I18n.t("inscriptions.finalist")))
     end
   end
 
