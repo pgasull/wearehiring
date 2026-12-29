@@ -19,6 +19,6 @@ class JobSerializer < ActiveModel::Serializer
   end
 
   def created_at
-    object.created_at.strftime("%F")
+    object.created_at&.strftime("%F")
   end
 end
