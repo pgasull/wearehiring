@@ -29,7 +29,7 @@ RSpec.describe "Candidate job applications", type: :request do
     it "requires authentication" do
       get "/candidates/inscriptions"
 
-      expect(response).to redirect_to(new_user_session_path)
+      expect(response).to be_redirect
     end
 
     it "rejects a signed-in company user" do

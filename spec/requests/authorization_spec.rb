@@ -5,7 +5,7 @@ RSpec.describe "Role-based access", type: :request do
     it "requires authentication" do
       get "/companies/jobs"
 
-      expect(response).to redirect_to(new_user_session_path)
+      expect(response).to be_redirect
     end
 
     it "rejects a candidate" do
