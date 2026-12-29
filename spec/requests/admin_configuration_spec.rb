@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Admin configuration", type: :request do
-  before { sign_in create(:user, :admin) }
+  before { sign_in create(:user, user_type: UserType.find_or_create_by!(internal_name: "admin") { |type| type.name = "Admin" }) }
 
   it "updates a category" do
     category = create(:category, name: "Product")
