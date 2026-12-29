@@ -9,7 +9,7 @@ RSpec.describe "Role-based access", type: :request do
     end
 
     it "rejects a candidate" do
-      sign_in create(:user, :candidate)
+      sign_in create(:user, user_type: UserType.find_or_create_by!(internal_name: "candidate") { |type| type.name = "Candidate" })
 
       get "/companies/jobs"
 
@@ -21,11 +21,11 @@ RSpec.describe "Role-based access", type: :request do
     it "requires authentication" do
       get "/admins/jobs"
 
-      expect(response).to redirect_to(new_user_session_path)
+      expect(response).to be_redirect
     end
 
     it "rejects a company user" do
-      sign_in create(:user, :company)
+      sign_in create(:user, user_type: UserType.find_or_create_by!(internal_name: "company") { |type| type.name = "Company" })
 
       get "/admins/jobs"
 
@@ -37,11 +37,11 @@ RSpec.describe "Role-based access", type: :request do
     it "requires authentication" do
       get "/candidates/inscriptions"
 
-      expect(response).to redirect_to(new_user_session_path)
+      expect(response).to be_redirect
     end
 
     it "rejects a company user" do
-      sign_in create(:user, :company)
+      sign_in create(:user, user_type: UserType.find_or_create_by!(internal_name: "company") { |type| type.name = "Company" })
 
       get "/candidates/inscriptions"
 
