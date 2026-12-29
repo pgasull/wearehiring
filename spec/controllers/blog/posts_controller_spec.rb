@@ -21,7 +21,7 @@ RSpec.describe "Blog posts", type: :request do
     let(:post_record) { create(:post) }
 
     it "allows an administrator to edit a post" do
-      sign_in create(:user, :admin)
+      sign_in create(:user, user_type: UserType.find_or_create_by!(internal_name: "admin") { |type| type.name = "Admin" })
 
       get "/blog/#{post_record.friendly_id}/edit"
 
