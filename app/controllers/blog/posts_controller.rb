@@ -58,7 +58,7 @@ module Blog
     end
 
     def set_post
-      @post = Post.find(params[:id])
+      @post = Post.friendly.find(params[:id])
 
       rescue ActiveRecord::RecordNotFound
         redirect_to not_found_url

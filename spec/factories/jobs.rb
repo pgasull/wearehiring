@@ -1,9 +1,13 @@
 FactoryBot.define do
   factory :job do
+    association :user, :company
+    association :category, :product_category
+    association :job_type, :full_time_type
+    association :level, :junior_level
+    association :job_price
     title { Faker::Job.title }
     description { Faker::Lorem.paragraph }
     url { 'https://www.google.com' }
-    job_type { Faker::Job.employment_type }
     location { Faker::Nation.capital_city }
     job_author { Faker::App.author }
     remote_ok { Faker::Boolean.boolean }
@@ -11,6 +15,10 @@ FactoryBot.define do
     avatar { Faker::Avatar.image }
     reference { "wah#{DateTime.now.year}#{SecureRandom.hex(3)}" }
     external_mail { Faker::Internet.email }
+
+    trait :external_mail do
+      external_mail { Faker::Internet.email }
+    end
 
     trait :full_time do
       association :job_type, :full_time_type

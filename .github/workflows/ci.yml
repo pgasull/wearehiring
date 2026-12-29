@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - master
+      - performance/job-listing-search-n-plus-one
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: RSpec (Ruby 3.4.13 / PostgreSQL 14)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: job_app_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d job_app_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      RAILS_ENV: test
+      CI: true
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/job_app_test
+      SECRET_KEY_BASE: ci-secret-key-base-not-for-production
+      DEVISE_SECRET_KEY: ci-devise-secret-not-for-production
+      S3_BUCKET_NAME: ci-test-bucket
+      AWS_ACCESS_KEY_ID: ci-access-key
+      AWS_SECRET_ACCESS_KEY: ci-secret-key
+      AWS_REGION: us-east-1
+      STRIPE_WEBHOOK_SECRET: whsec_ci_placeholder
+      STRIPE_PRICE_ID: price_ci_placeholder
+      STRIPE_TAX_ID: txr_ci_placeholder
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: false
+
+      - name: Install locked Bundler version
+        run: |
+          BUNDLER_VERSION="$(awk '/^BUNDLED WITH$/ { getline; gsub(/^[[:space:]]+/, ""); print; exit }' Gemfile.lock)"
+          test -n "$BUNDLER_VERSION"
+          gem install bundler -v "$BUNDLER_VERSION" --no-document
+
+      - name: Install dependencies
+        run: |
+          bundle config set --local deployment true
+          bundle install --jobs 4 --retry 3
+          bundle check
+
+      - name: Prepare test database
+        run: bin/rails db:migrate
+
+      - name: Run RSpec
+        run: bundle exec rspec

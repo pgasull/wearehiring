@@ -4,9 +4,22 @@ class JobsController < ApplicationController
   before_action :set_job, only: [:show]
 
   def index
-    @jobs = Job.active.order('created_at DESC').filter_by(params).page(params[:page]).per(15)
-    @jobs_count = Job.active.filter_by(params).count
-    @last_jobs_with_logo = Job.active.where.not(avatar: nil).uniq(&:job_author).last(7)
+    filtered_jobs = Job.active.filter_by(params).order(created_at: :desc)
+    @jobs_count = filtered_jobs.count
+    @jobs = filtered_jobs
+      .includes(:job_type, :category, :level, :skills, :partner)
+      .page(params[:page])
+      .per(15)
+
+    if current_user&.is_candidate?
+      @inscribed_job_ids = current_user.inscriptions.where(job_id: @jobs.map(&:id)).pluck(:job_id)
+    end
+
+    logo_job_ids = Job.active
+      .where.not(avatar: nil)
+      .select("DISTINCT ON (jobs.job_author) jobs.id")
+      .order("jobs.job_author, jobs.id ASC")
+    @last_jobs_with_logo = Job.where(id: logo_job_ids).order(:id).last(7)
 
     respond_to do |format|
       format.html

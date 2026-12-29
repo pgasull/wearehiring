@@ -1,61 +1,43 @@
-require 'rails_helper'
+require "rails_helper"
 
-RSpec.describe Candidates::InscriptionsController, type: :controller do
+RSpec.describe "Candidate job applications", type: :request do
+  describe "POST /candidates/jobs/:job_id/inscriptions" do
+    let(:company) { create(:user, user_type: UserType.find_or_create_by!(internal_name: "company") { |type| type.name = "Company" }) }
+    let(:candidate) { create(:user, user_type: UserType.find_or_create_by!(internal_name: "candidate") { |type| type.name = "Candidate" }) }
+    let(:job) { create(:job, user: company) }
 
-  describe 'POST #create' do
-    let(:company_user) { FactoryBot.create(:user, :company) }
-    let(:candidate_user) { FactoryBot.create(:user, :candidate) }
-    let(:job) { FactoryBot.create(:job, :full_time, :junior, :product, user_id: company_user.id, id: '1' ) }
+    before { sign_in candidate }
 
-    before do
-      sign_in(candidate_user)
+    it "creates an application and redirects to the public job page" do
+      expect do
+        post "/candidates/jobs/#{job.id}/inscriptions"
+      end.to change(Inscription, :count).by(1)
+
+      expect(response).to redirect_to(job_path(job))
     end
 
-    it 'routes correctly' do
-      expect(post: "/digital-jobs/#{job.friendly_id}/inscriptions").to route_to('inscriptions#create', job_id: job.friendly_id)
+    it "does not create a duplicate application" do
+      create(:inscription, user: candidate, job: job)
+
+      expect do
+        post "/candidates/jobs/#{job.id}/inscriptions"
+      end.not_to change(Inscription, :count)
+    end
+  end
+
+  describe "candidate-only pages" do
+    it "requires authentication" do
+      get "/candidates/inscriptions"
+
+      expect(response).to be_redirect
     end
 
-    context 'successful' do
-      let(:valid_params) { FactoryBot.attributes_for(:inscription, user_id: candidate_user.id ) }
+    it "rejects a signed-in company user" do
+      sign_in create(:user, :company)
 
-      subject(:create_inscription) do
-        post(:create, params: { use_route: "/jobs/#{job.id}", inscription: valid_params, job_id: job.id })
-      end
+      get "/candidates/inscriptions"
 
-      let!(:job) { FactoryBot.create(:job, :full_time, :junior, :product, user_id: company_user.id ) }
-
-      it 'creates an inscription' do
-        expect do
-          create_inscription
-        end.to change(job.inscriptions, :count).by(1)
-      end
-
-      it 'redirects to job page' do
-        create_inscription
-        expect(response).to redirect_to("/digital-jobs/#{job.friendly_id}")
-      end
-    end
-
-    context 'Redirect back if candidate is already inscribed' do
-      let(:valid_params) { FactoryBot.attributes_for(:inscription ) }
-
-      subject(:create_inscription) do
-        post(:create, params: { use_route: "/jobs/#{inscribed_job.id}", inscription: valid_params, job_id: inscribed_job.id })
-      end
-
-      let!(:inscribed_job) { FactoryBot.create(:job, :full_time, :junior, :product, user_id: company_user.id) }
-      let!(:inscription) { FactoryBot.create(:inscription, job_id: inscribed_job.id, user_id: candidate_user.id) }
-
-      it 'inscription is not created because user is already inscribed' do
-        expect do
-          create_inscription
-        end.to change(inscribed_job.inscriptions, :count).by(0)
-      end
-
-      it 'redirects to Job page' do
-        create_inscription
-        expect(response).to redirect_to(root_path)
-      end
+      expect(response).to redirect_to(root_path)
     end
   end
 end

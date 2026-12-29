@@ -46,7 +46,7 @@ module Companies
     private
 
     def set_candidate
-      @candidate = User.where(user_type: 1).find_by_id(params[:user_id])
+      @candidate = User.joins(:user_type).where(user_types: { internal_name: "candidate" }).find_by(id: params[:user_id])
     end
   
     def set_job

@@ -13,26 +13,26 @@ class ModelMailer < ApplicationMailer
     attachments.inline["WEH_LOGO_PNG_vertical_red.png"] = File.read("#{Rails.root}/app/assets/images/WEH_LOGO_PNG_vertical_red.png")
     attachments.inline["twitter.png"] = File.read("#{Rails.root}/app/assets/images/twitter.png")
     attachments.inline["linkedin.png"] = File.read("#{Rails.root}/app/assets/images/linkedin.png")
-    mail( 
+    mail(
       :to => @user.email,
       :subject => "Tu oferta #{@job.title} ha sido publicada! 🚀"
     )
   end
 
   def new_candidate(user, job)
-    return false if @job.inscriptions.count > 100
-
     @user = user
     @job = job
+
+    return false if @job.inscriptions.count > 100
 
     attachments.inline["user_circle.png"] = File.read("#{Rails.root}/app/assets/images/user_circle.png")
     attachments.inline["WEH_LOGO_PNG_vertical_red.png"] = File.read("#{Rails.root}/app/assets/images/WEH_LOGO_PNG_vertical_red.png")
     attachments.inline["twitter.png"] = File.read("#{Rails.root}/app/assets/images/twitter.png")
     attachments.inline["linkedin.png"] = File.read("#{Rails.root}/app/assets/images/linkedin.png")
-    mail( 
+    mail(
       :to => @job.user.email,
       :subject => t('notifiers.new_candidate_subject', job_title: @job.title)
-    )  
+    )
   end
 
   # Deactivated: this was sent to free jobs.
@@ -43,12 +43,12 @@ class ModelMailer < ApplicationMailer
     attachments.inline['WEH_LOGO_PNG_vertical_red.png'] = File.read("#{Rails.root}/app/assets/images/WEH_LOGO_PNG_vertical_red.png")
     attachments.inline["twitter.png"] = File.read("#{Rails.root}/app/assets/images/twitter.png")
     attachments.inline["linkedin.png"] = File.read("#{Rails.root}/app/assets/images/linkedin.png")
-    mail( 
+    mail(
       :to => @job.user.email,
-      :subject => "✅ Nuevo candidato para #{@job.title}" 
-    )  
+      :subject => "✅ Nuevo candidato para #{@job.title}"
+    )
   end
-  
+
   def successfully_inscribed(user, job)
     @user = user
     @job = job
@@ -56,10 +56,10 @@ class ModelMailer < ApplicationMailer
     attachments.inline["logo_black.png"] = File.read("#{Rails.root}/app/assets/images/logo_black.png")
     attachments.inline["twitter.png"] = File.read("#{Rails.root}/app/assets/images/twitter.png")
     attachments.inline["linkedin.png"] = File.read("#{Rails.root}/app/assets/images/linkedin.png")
-    mail( 
+    mail(
       :to => @user.email,
       :subject => t('notifiers.applied_to_title', job_title: @job.title, job_location: @job.location)
-    )  
+    )
   end
 
   def new_job_scrapping(user, job)
@@ -69,7 +69,7 @@ class ModelMailer < ApplicationMailer
     attachments.inline["logo_black.png"] = File.read("#{Rails.root}/app/assets/images/logo_black.png")
     attachments.inline["twitter.png"] = File.read("#{Rails.root}/app/assets/images/twitter.png")
     attachments.inline["linkedin.png"] = File.read("#{Rails.root}/app/assets/images/linkedin.png")
-    mail( 
+    mail(
       :to => @job.external_mail,
       :subject => "¡Tu oferta #{@job.title} ha sido publicada! 🚀"
     )
@@ -94,10 +94,10 @@ class ModelMailer < ApplicationMailer
     attachments.inline["logo_black.png"] = File.read("#{Rails.root}/app/assets/images/logo_black.png")
     attachments.inline["twitter.png"] = File.read("#{Rails.root}/app/assets/images/twitter.png")
     attachments.inline["linkedin.png"] = File.read("#{Rails.root}/app/assets/images/linkedin.png")
-    mail( 
+    mail(
       :to => user.email,
       :subject => t('notifiers.welcome_wah')
-    )  
+    )
   end
 
   def welcome_candidate(user)
@@ -106,10 +106,10 @@ class ModelMailer < ApplicationMailer
     attachments.inline["logo_black.png"] = File.read("#{Rails.root}/app/assets/images/logo_black.png")
     attachments.inline["twitter.png"] = File.read("#{Rails.root}/app/assets/images/twitter.png")
     attachments.inline["linkedin.png"] = File.read("#{Rails.root}/app/assets/images/linkedin.png")
-    mail( 
+    mail(
       :to => user.email,
-      :subject => t('notifiers.welcome_wah') 
-    )  
+      :subject => t('notifiers.welcome_wah')
+    )
   end
 
   def upgrade_job_proposal(job)

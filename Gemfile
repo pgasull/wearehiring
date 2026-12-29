@@ -1,5 +1,5 @@
 source 'https://rubygems.org'
-ruby '3.1.0'
+ruby '3.4.13'
 
 git_source(:github) do |repo_name|
   repo_name = "#{repo_name}/#{repo_name}" unless repo_name.include?("/")
@@ -15,6 +15,13 @@ gem 'caxlsx_rails'
 gem "best_in_place", git: "https://github.com/mmotherwell/best_in_place"
 gem 'binding_of_caller'
 gem 'browser', '~> 4.0'
+gem 'csv'
+gem 'base64'
+gem 'bigdecimal'
+gem 'drb'
+gem 'logger'
+gem 'mutex_m'
+gem 'observer'
 gem 'bulma-rails'
 gem 'bulma-extensions-rails'
 gem 'carrierwave', '~> 1.3', '>= 1.3.1'
@@ -38,12 +45,13 @@ gem 'jquery-rails', '~> 4.4'
 gem 'jquery-ui-rails', '~> 6.0', '>= 6.0.1'
 gem 'kaminari'
 gem 'mini_magick', '~> 4.9', '>= 4.9.4'
+gem 'nokogiri', '~> 1.19'
 gem 'oauth'
 gem 'omniauth-linkedin-oauth2', '~> 1.0'
 gem "omniauth-rails_csrf_protection"
 gem 'pg', '>= 0.18', '< 2.0'
 gem 'puma', '~> 5.6'
-gem 'pry', '~> 0.12.2'
+gem 'pry', '~> 0.16.1'
 gem 'rails', '~> 7.0', '>= 7.0.2'
 gem 'rubyzip', '~> 2.3', '>= 2.3.2'
 gem 'sass-rails', '~> 6.0'
@@ -77,7 +85,8 @@ group :development do
   # Access an IRB console on exception pages or by using <%= console %> anywhere in the code.
   gem 'web-console', '>= 3.3.0'
   gem 'listen', '>= 3.0.5', '< 3.2'
-  # Spring speeds up development by keeping your application running in the background. Read more: https://github.com/rails/spring
+  # Spring speeds up development by keeping the application running in the background. Read more: https://github.com/rails/spring
   gem 'spring'
   gem 'spring-watcher-listen', '~> 2.0.0'
 end
+
