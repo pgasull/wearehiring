@@ -15,7 +15,7 @@ class JobSerializer < ActiveModel::Serializer
   end
 
   def expiry_date
-    object.expiry_date.strftime("%F")
+    object.expiry_date&.strftime("%F")
   end
 
   def created_at
