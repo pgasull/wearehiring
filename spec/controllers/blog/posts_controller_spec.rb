@@ -29,7 +29,7 @@ RSpec.describe "Blog posts", type: :request do
     end
 
     it "updates a post for an administrator" do
-      sign_in create(:user, :admin)
+      sign_in create(:user, user_type: UserType.find_or_create_by!(internal_name: "admin") { |type| type.name = "Admin" })
 
       patch "/blog/#{post_record.friendly_id}", params: { post: { title: "Updated article" } }
 
@@ -44,7 +44,7 @@ RSpec.describe "Blog posts", type: :request do
     end
 
     it "rejects an authenticated non-admin update" do
-      sign_in create(:user, :candidate)
+      sign_in create(:user, user_type: UserType.find_or_create_by!(internal_name: "candidate") { |type| type.name = "Candidate" })
 
       patch "/blog/#{post_record.friendly_id}", params: { post: { title: "Not allowed" } }
 
