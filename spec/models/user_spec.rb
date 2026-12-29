@@ -45,25 +45,31 @@ RSpec.describe User, type: :model do
 
   describe "#total_inscriptions_sum" do
     it "sums applications across the supplied jobs" do
-      user = create(:user, :company)
-      jobs = create_list(:job, 2, user: user)
+      company = create(:user, :company)
+      jobs = create_list(:job, 2, user: company)
       create(:inscription, job: jobs.first, user: create(:user, :candidate))
-      create_list(:inscription, 2, job: jobs.last, user: create(:user, :candidate))
+      create(:inscription, job: jobs.last, user: create(:user, :candidate))
+      create(:inscription, job: jobs.last, user: create(:user, :candidate))
 
-      expect(user.total_inscriptions_sum(jobs)).to eq(3)
+      expect(company.total_inscriptions_sum(jobs)).to eq(3)
     end
   end
 
   describe "#free_jobs_active" do
-    it "returns only active jobs with the free price" do
-      free_price = JobPrice.create!(name: "Free", internal_name: "free", value: 0, value_with_taxes: 0)
+    it "returns only active jobs with the free price ID used by the application" do
+      free_price = JobPrice.find_or_create_by!(id: 3) do |price|
+        price.name = "Free"
+        price.internal_name = "free"
+        price.value = 0
+        price.value_with_taxes = 0
+      end
       paid_price = JobPrice.create!(name: "Basic", internal_name: "basic", value: 10, value_with_taxes: 12)
-      user = create(:user, :company)
-      free_job = create(:job, user: user, job_price: free_price, open: true)
-      create(:job, user: user, job_price: paid_price, open: true)
-      create(:job, user: user, job_price: free_price, open: false)
+      company = create(:user, :company)
+      free_job = create(:job, user: company, job_price: free_price, open: true)
+      create(:job, user: company, job_price: paid_price, open: true)
+      create(:job, user: company, job_price: free_price, open: false)
 
-      expect(user.free_jobs_active).to contain_exactly(free_job)
+      expect(company.free_jobs_active).to contain_exactly(free_job)
     end
   end
 end
