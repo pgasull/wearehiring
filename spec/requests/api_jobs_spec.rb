@@ -12,7 +12,7 @@ RSpec.describe "Jobs API", type: :request do
 
   describe "GET /api/v1/jobs/:id" do
     it "returns a job by its ID" do
-      job = create(:job)
+      job = create(:job, open: true)
 
       get "/api/v1/jobs/#{job.id}", headers: { "ACCEPT" => "application/json" }
 
