@@ -2,20 +2,22 @@
 
 FactoryBot.define do
   factory :user_type do
-    initialize_with { UserType.find_or_initialize_by(internal_name: internal_name) }
-    trait :admin_type do 
-      internal_name { 'admin' }
-      name          { 'Admin' }  
-    end 
+    sequence(:internal_name) { |n| "user-type-#{n}" }
+    sequence(:name) { |n| "User type #{n}" }
+
+    trait :admin_type do
+      internal_name { "admin" }
+      name { "Admin" }
+    end
 
     trait :candidate_type do
-      internal_name { 'candidate' }
-      name { 'Candidate' }
+      internal_name { "candidate" }
+      name { "Candidate" }
     end
 
     trait :company_type do
-      internal_name { 'company' }
-      name { 'Company' }
+      internal_name { "company" }
+      name { "Company" }
     end
   end
 end
