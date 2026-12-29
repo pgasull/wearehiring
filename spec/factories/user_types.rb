@@ -2,6 +2,7 @@
 
 FactoryBot.define do
   factory :user_type do
+    initialize_with { UserType.find_or_initialize_by(internal_name: internal_name) }
     trait :admin_type do 
       internal_name { 'admin' }
       name          { 'Admin' }  
