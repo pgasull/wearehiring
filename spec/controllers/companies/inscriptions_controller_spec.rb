@@ -2,8 +2,8 @@ require "rails_helper"
 
 RSpec.describe "Candidate job applications", type: :request do
   describe "POST /candidates/jobs/:job_id/inscriptions" do
-    let(:company) { create(:user, :company) }
-    let(:candidate) { create(:user, :candidate) }
+    let(:company) { create(:user, user_type: UserType.find_or_create_by!(internal_name: "company") { |type| type.name = "Company" }) }
+    let(:candidate) { create(:user, user_type: UserType.find_or_create_by!(internal_name: "candidate") { |type| type.name = "Candidate" }) }
     let(:job) { create(:job, user: company) }
 
     before { sign_in candidate }
