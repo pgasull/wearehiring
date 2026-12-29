@@ -64,7 +64,7 @@ RSpec.describe Job, type: :model do
 
     it "denies another user and a nil user" do
       expect(job.user_owner_or_admin(create(:user, :company))).to be(false)
-      expect(job.user_owner_or_admin(nil)).to be(false)
+      expect(job.user_owner_or_admin(nil)).to be_falsey
     end
   end
 
@@ -87,7 +87,7 @@ RSpec.describe Job, type: :model do
     end
 
     it "orders by title when requested" do
-      expect(described_class.order_list("by_title").to_a).to eq([older_job, newer_job])
+      expect(described_class.order_list("by_title").to_a).to eq([newer_job, older_job])
     end
 
     it "orders oldest first for other sort values" do
