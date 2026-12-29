@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Candidate profiles", type: :request do
-  let(:candidate) { create(:user, :candidate, name: "Original name") }
+  let(:candidate) { create(:user, user_type: UserType.find_or_create_by!(internal_name: "candidate") { |type| type.name = "Candidate" }, name: "Original name") }
 
   before { sign_in candidate }
 
