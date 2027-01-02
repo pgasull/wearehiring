@@ -32,8 +32,8 @@ jobs:
       - name: Install Bundler
         run: gem install bundler -v 2.7.2 --no-document
 
-      - name: Resolve Rails and its dependency graph
-        run: bundle update rails --verbose
+      - name: Resolve Rails and Devise dependency graph
+        run: bundle update rails devise --verbose
 
       - name: Verify lockfile is reproducible
         run: |
@@ -48,7 +48,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add Gemfile.lock
-            git commit -m "[MAINTENANCE] Regenerate lockfile for Rails 8.1"
+            git commit -m "[MAINTENANCE] Regenerate lockfile for Rails 8.1 and Devise 5"
             git push origin HEAD:security/brakeman-bundler-audit
           else
             echo "Bundler did not change Gemfile.lock."
